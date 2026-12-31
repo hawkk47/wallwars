@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Wallwars</title>
+<meta name="referrer" content="no-referrer">
+<script>/* What Garry's Mod calls. Defined before anything else, for some of it comes before the page is read. Nothing of the player is read, kept or shown. */
+var LOAD = {total: 0, needed: -1, status: "", file: "", known: false, share: 0, pieces: 0, ready: false, seen: {}, tell: null};
+LOAD.reach = function (share) {
+	LOAD.known = true;
+	if (share > LOAD.share) LOAD.share = Math.min(1, share);
+};
+/* The files count for most of the bar; those that come after the Workshop, for a short part of it. */
+LOAD.count = function () {
+	var part = LOAD.total > 0 && LOAD.needed >= 0 ? 1 - Math.min(LOAD.needed, LOAD.total) / LOAD.total : 0;
+	if (LOAD.total > 0) LOAD.reach(LOAD.ready ? 0.74 + 0.12 * part : 0.05 + 0.67 * part);
+};
+LOAD.changed = function () { if (LOAD.tell) LOAD.tell(); };
+/* A name or a sentence of the engine, without the number of any player. */
+LOAD.plain = function (text) { return String(text || "").replace(/STEAM_[\d:]+|7656\d{13}/g, ""); };
+function GameDetails() { LOAD.changed(); }
+function SetFilesTotal(n) {
+	n = Math.max(0, parseInt(n, 10) || 0);
+	LOAD.total = n;
+	if (LOAD.needed > n) LOAD.needed = n;
+	LOAD.count(); LOAD.changed();
+}
+function SetFilesNeeded(n) {
+	n = Math.max(0, parseInt(n, 10) || 0);
+	if (LOAD.needed > n) LOAD.pieces++;
+	LOAD.needed = n;
+	if (n > LOAD.total) LOAD.total = n;
+	LOAD.count(); LOAD.changed();
+}
+function DownloadingFile(name) { LOAD.file = LOAD.plain(name); LOAD.status = ""; LOAD.pieces++; LOAD.changed(); }
+function SetStatusChanged(text) {
+	var part;
+	text = LOAD.plain(text);
+	LOAD.status = text; LOAD.file = "";
+	part = /^\s*(\d+)\s*\/\s*(\d+)/.exec(text);
+	if (part && +part[2] > 0 && +part[2] >= +part[1]) { LOAD.total = +part[2]; LOAD.needed = part[2] - part[1]; LOAD.count(); }
+	if (/'[^']+'|Addon #/i.test(text) && !LOAD.seen[text]) { LOAD.seen[text] = 1; LOAD.pieces++; }
+	if (/workshop complete/i.test(text)) { LOAD.ready = true; LOAD.total = 0; LOAD.needed = -1; LOAD.reach(0.74); }
+	else if (/client info sent/i.test(text)) LOAD.reach(0.88);
+	else if (/received all lua/i.test(text)) LOAD.reach(0.93);
+	else if (/starting lua/i.test(text)) LOAD.reach(0.96);
+	else if (/lua started/i.test(text)) LOAD.reach(1);
+	LOAD.changed();
+}
+</script>
+<style>/* The loading screen. The page of the game is an old Chromium in its 32-bit version: positions and percentages only, and each newer thing after an older one that is enough by itself. */
+@font-face { font-family: Wallwars; src: url(data:font/woff;base64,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) format("woff"); }
+@font-face { font-family: Inter; src: url("Inter-Bold.woff") format("woff"); }
+* { margin: 0; padding: 0; -webkit-box-sizing: border-box; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0c0b; }
+body { color: #efe6d3; font: bold 20px/1.45 Inter, Verdana, sans-serif; cursor: default; -webkit-user-select: none; }
+#back, #turn, #air, #shade { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#back { background: #0b0c0b url(1.jpg) 50% 45% no-repeat; -webkit-background-size: cover; background-size: cover; }
+#turn { display: none; }
+#shade { background: rgba(11, 12, 11, .5);
+	background: -webkit-linear-gradient(top, rgba(11, 12, 11, .62), rgba(11, 12, 11, 0) 26%, rgba(11, 12, 11, 0) 42%, rgba(11, 12, 11, .82) 76%, rgba(11, 12, 11, .96));
+	background: linear-gradient(to bottom, rgba(11, 12, 11, .62), rgba(11, 12, 11, 0) 26%, rgba(11, 12, 11, 0) 42%, rgba(11, 12, 11, .82) 76%, rgba(11, 12, 11, .96)); }
+#name { position: absolute; left: 4%; top: 5%; width: 33%; }
+#hour { position: absolute; right: 4%; top: 5.4%; height: 40px; font: normal 32px/40px Wallwars, Impact, sans-serif; }
+#hour b { font-weight: normal; }
+#icon { display: inline-block; width: 34px; height: 34px; margin-right: 14px; vertical-align: -6px; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEQAAABEBAMAAADKPY6BAAAAMFBMVEX/sEr/sEr/sEr/sEr/sEr/sEr/sEr/sEr/sEr/sEr/sEr/sEr/sEr/sEr/sEr/sErGZD/FAAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAAAZ9JREFUeNrNlb1KA0EUhb9NouJWo2Af0ysp7cTKStE3sLPTFPYWeYHUgpjWan0E30AQG5tERLQQNwFBMdEci/w4+xN3/ANPNXfm7N17Z+49F/4PvJg9t8l98Pkni9J1bCsXswXtDIoHJoOSgt+lLCWPqjHmWT2etP9ajFAW1BkswvC8vwp0bjPyZ1LfTa5U6n/sS69lizItDd0MEUiq2RcWaOhmAF9SxyR24k7qCb/Ptr2f+DO+tAV4qwfHewaYTDiB4AnIH0rSZRnY7STu0q+AdyRJ0ouBqXrqa6xpgItx7zXRGlJ6G2Mo6xrhZkylNz8obyaVMi0LtVTKsk15TK26LZs/mRpKy/bS+wimALMGaJCPROiVTykBagLsNMLwociUIqiQa4Thwy0UwJsHJXqhCDMGnu2DmACY77WaogdtOyM1DYJelHIFLaEX8EZJF7oRyoqddNbVWbGc2E667a8849eKwaGkHArTpbyzmsSh1bIb1qHts8UjW4IchMxBDh1E1UGaXQR+NCaswVf9/mz886n2syFciNl329zzf/EOThiB5ogghC4AAAAASUVORK5CYII=) 0 0 no-repeat; -webkit-background-size: 34px 34px; background-size: 34px 34px; }
+#icon.dusk { background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEQAAABEBAMAAADKPY6BAAAAMFBMVEX/ijz/ijz/ijz/ijz/ijz/ijz/ijz/ijz/ijz/ijz/ijz/ijz/ijz/ijz/ijz/ijzJ5hPQAAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAAAaVJREFUeNrtlb9LI0EUxz+brIpbjYLYxsCVd6S8Tq4SBEULO4v8BWpx/RV2VtYHd5f2qu2s/QcORWwsTEQkjbgRBIPR5HvF5sfs7GaF4yAWfquZeZ95+96bebPwduQ584VNbsP8LZ+ka2ep4MwF968gHphXkAz9X+Rz2rTvkCc1N+ngpZRAPqrTH0TRWTwKdWYTxRMpdlMol+PNgfRSsZBZaeBmoFDSoV2wUAM3fQWSOia14jqppfy27fm31JcJpCrgrXz//dUA0yknED4CxR+SdFEBdjupWgZ74P2SJOnJwEwt8zTW1Nf5uPOaag2Q3sYYZF1D3Yy56Y0R0jWZyKwsHWYiyzbykHnrqjY/nRlKy/bSGwXjw7wB6hQTEXqVY8qAGgA79Si6KzGjhPYo1KPorgk+eEugVC+UYM5A2zY4D4D5t1ZT0nBvZ6SGQdBLIlfQEnoCb5i0/5xAvgyT9iGKAOge2IXRKdR5c/JgtZpj72zjw4etHKQ9gecwRz4cNXPs3Un8subdLo7bw0Z+uu/F8+Iooz47557OJKob6/KPGy7vytVfs0joVvz7TiQAAAAASUVORK5CYII=); }
+#icon.night { background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEQAAABEBAMAAADKPY6BAAAAMFBMVEXsTDbsTDbsTDbsTDbsTDbsTDbsTDbsTDbsTDbsTDbsTDbsTDbsTDbsTDbsTDbsTDY7GvwhAAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAAAY1JREFUeNrdlrtKA1EQhuds4gVtIigWNpGAWIm+QcQipbGwj/gC+gT6ADY+gVY2AbUVhOQFJEFsBEME0dIIxvvls9icTdbsnNPnr2aTb2fOnjP7z4oMuiayfT8FvRemUL5Yc2aYOoZ7JzHfhJ9FFzHdAi5dRLoG/GRdyA5A20WMAbDlIEwF4NuVZAZvnRMADh3EKADkHcgqvqWYJgBv/jp3yf8GIiJzYdxwINthfKsjphjGdR0ZznizpDvxk47k3O0ciMiSH8n7EdtqGRUxFsnqiL1b7/6AjuoqkrLIs+OM7HuiIth4SM9iNz6V9/QccKqut2KRtlooaoLRxP1NiUimaPmPqlJowRbiRVvLeIT8amcwEiGqBZlWhKhGdtBN8+BdL+w7X9iw1IbnCIDviFnvNw/75EezIiKTe53HM2GluG/8ntdMbiWzXO03srhek+wwrt0kU43pPdmae1VKNvgeXSljoqvPrDZsov0rqiOro6+SY/ABcK3biSmUG483Z5vxLjf/h7BIa+C/NP4AJU5+TzeM4SgAAAAASUVORK5CYII=); }
+#low { position: absolute; left: 4%; right: 4%; bottom: 3.4%; }
+#tip { float: left; width: 56%; min-height: 136px; -webkit-transition: opacity .35s; transition: opacity .35s; }
+#tip h2 { font: normal 40px/1.1 Wallwars, Impact, sans-serif; color: #ffb04a; margin-bottom: 8px; }
+#tip p { font-size: 22px; max-width: 760px; }
+#state { float: right; width: 40%; min-height: 136px; text-align: right; }
+#share { display: block; height: 56px; font: normal 56px/56px Wallwars, Impact, sans-serif; }
+#what { height: 29px; overflow: hidden; white-space: nowrap; -o-text-overflow: ellipsis; text-overflow: ellipsis; margin-top: 6px; }
+#rest { height: 26px; font-size: 17px; line-height: 26px; color: #c4bba8; }
+#built { clear: both; position: relative; padding-top: 14px; }
+#rail { height: 10px; background: #4a4438; }
+#line { height: 10px; width: 0; background: #ffb04a; }
+#wall { display: none; width: 100%; }
+.drawn #rail { display: none; }
+.drawn #wall { display: block; }
+#foot { overflow: hidden; margin-top: 16px; font-size: 17px; line-height: 26px; color: #c4bba8; }
+#talk { float: right; color: #efe6d3; }
+#talk span { display: inline-block; width: 26px; height: 26px; margin-right: 10px; vertical-align: -8px; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAA0BAMAAAA3VgbYAAAAMFBMVEXv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tOLM8r5AAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAAAY9JREFUeNrVlDFLI1EUhb95k0TUZpq1ESSCCFbGasFiEREtLIzgD0hatzCw/WJvodjtsoXVFrssuLCIhahgKWh+gWMqQcWwRkRIJsfivTHGGUsLT3Pfu99c3pk7dx68F31Y+2sXg7uLXcD7HOrBLtcV7QQ2CZD9VgbN+lP/W9XfAVzOVV2NH+qFooJD/Upo26GVJLp3HupJ1LZOepWiDQDG09AtGKiktaAHwChVeYzlSVWAofSqGoaJ9KoBDMV0lMXzboJ0Nmx8R47PbWz/cahInz31iEwoSe0ik3GHrcFWAJ8kqQHeqbO4EPeFnCStPnWuYexHOwNaAFtuA75Dh0C7CtF5/Ay+yb82Y76xcQowBfDzQMZB6/QuaUMORUnzMdIR2Xr3Kz8hHbthjPbijKdXfwPD26Bfz3M/XPwqSSoNnMTGrss5SdIF/oEkRWWzvC9JVz/zo6EkNQuQC91IeiMzS9OBG9moBDAmSc3OUQeStGnX85JqHTQk6V+8+XiqUgfl1PrybB67zH8vvpMb7REbD583zxgTRgAAAABJRU5ErkJggg==) 0 50% no-repeat; -webkit-background-size: 26px 26px; background-size: 26px 26px; }
+@media (max-width: 1500px), (max-height: 860px) {
+	body { font-size: 17px; }
+	#hour { font-size: 26px; }
+	#tip, #state { min-height: 118px; }
+	#tip h2 { font-size: 32px; }
+	#tip p { font-size: 18px; }
+	#share { font-size: 46px; height: 46px; line-height: 46px; }
+	#what { height: 25px; }
+	#rest, #foot { font-size: 15px; line-height: 23px; }
+}
+@media (max-aspect-ratio: 14/10) { #name { width: 44%; } }
+@media (min-width: 2200px) and (min-height: 1300px) {
+	body { font-size: 26px; }
+	#hour { font-size: 42px; }
+	#tip, #state { min-height: 180px; }
+	#tip h2 { font-size: 54px; }
+	#tip p { font-size: 29px; max-width: 1020px; }
+	#share { font-size: 74px; height: 74px; line-height: 74px; }
+	#what { height: 38px; }
+	#rest, #foot { font-size: 22px; line-height: 34px; }
+	#rest { height: 34px; }
+}
+</style>
+</head>
+<body>
+<div id="back"></div>
+<canvas id="turn"></canvas>
+<canvas id="air"></canvas>
+<div id="shade"></div>
+<img id="name" src="titre.png" alt="Wallwars">
+<div id="hour"><span id="icon" class="day"></span><b id="phase">JOUR 1</b></div>
+<div id="low">
+	<div id="tip"><h2 id="tip-name">Ta première journée</h2><p id="tip-text">7 minutes de jour pour réparer, 1 min 30 de crépuscule pour te préparer, 5 minutes de nuit à tenir.</p></div>
+	<div id="state"><b id="share"></b><p id="what">Connexion au serveur</p><p id="rest"></p></div>
+	<div id="built"><div id="rail"><div id="line"></div></div><canvas id="wall"></canvas></div>
+	<div id="foot"><p id="talk"><span></span>discord.gg/aRTNAjdBpq</p><p id="first">La première connexion est la plus longue : environ 4 Go à télécharger. Les fois suivantes, tout est déjà sur ton PC.</p></div>
+</div>
+<script>/* The loading screen: one view from the wall whose hour goes on with the bar, the wall that is built at the foot of it, and the advice.
+   ES5 and canvas only. Pictures are changed square by square; nothing is drawn over the whole screen, and never more than 25 times a second. */
+(function () {
+	"use strict";
+	var HOURS = [["1.jpg", "JOUR 1", "day", "#ffb04a", 0], ["2.jpg", "CRÉPUSCULE", "dusk", "#ff8a3c", 0.3], ["3.jpg", "NUIT 1", "night", "#ec4c36", 0.58], ["4.jpg", "NUIT 10", "night", "#ec4c36", 0.84]];
+	var ADVICE = [
+		["Ta première journée", "7 minutes de jour pour réparer, 1 min 30 de crépuscule pour te préparer, 5 minutes de nuit à tenir, puis 1 min 30 d'aube."],
+		["Allume le générateur", "Démonte les épaves devant le mur avec la clé, puis appuie sur E devant le générateur."],
+		["Répare le mur", "Prends le marteau et garde le clic gauche sur ce qui est cassé. Il faut des planches et des clous."],
+		["Va chercher du bois", "La hache abat les arbres de la vallée. Rentre avant la nuit."],
+		["Charge les tourelles", "Appuie sur E devant une tourelle : elle prend tes propres balles et ne tire que ce qu'on lui donne."],
+		["Protège le générateur", "À l'aube, il doit encore tourner. S'il tombe, ton équipe recule de deux nuits."],
+		["Les créatures grimpent", "Tire-les pendant qu'elles montent : une fois en haut, elles courent au générateur."],
+		["Vide ton sac", "La réserve est dans la cour, entre la maison et le mur. Passe dedans : toute l'équipe peut s'en servir."],
+		["Soigne-toi", "Le feu du chalet te remet à moitié sur pied. Pour le reste, des bandages se vendent à la zone safe."],
+		["Prends le camion", "Près de la maison, il mène à la zone safe en dix secondes : armes, soins, contrats. Rentre avant la nuit."],
+		["Une tourelle surchauffe", "Son canon rougit et fume : elle s'arrête quelques secondes pour refroidir."],
+		["Tu n'es pas seul", "Écris /inviter et un nom pour défendre le même mur, jusqu'à quatre."]
+	];
+	/* What the engine says, in French. The first that fits is taken; what is not known is never shown as it came. */
+	var WORDS = [
+		[/retriev\w* server info/i, "Connexion au serveur"],
+		[/send\w* client info/i, "Le serveur prépare ta place"],
+		[/client info sent/i, "Le serveur prépare ta place"],
+		[/workshop complete/i, "Contenus du Workshop prêts"],
+		[/received all lua/i, "Les règles du jeu sont arrivées"],
+		[/starting lua/i, "Démarrage du jeu"],
+		[/lua started/i, "Ton mur t'attend"],
+		[/mount/i, "Installation des contenus"],
+		[/download/i, "Téléchargement"],
+		[/extract|unpack|decompress/i, "Installation"],
+		[/getting addon|fetch|subscri|querying|workshop/i, "Recherche des contenus du Workshop"],
+		[/load/i, "Chargement"],
+		[/connect/i, "Connexion au serveur"],
+		[/wait|queue/i, "Le serveur prépare ta place"]
+	];
+	var $ = function (id) { return document.getElementById(id); };
+	var write = function (el, text) { if (el.firstChild) { if (el.firstChild.nodeValue !== text) el.firstChild.nodeValue = text; } else el.appendChild(document.createTextNode(text)); };
+	var clock = function () { return new Date().getTime(); };
+	var hash = function (x, y) { var s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+	var noise = function (x, y) {
+		var i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;
+		u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+		return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
+	};
+	var calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+	/* ---------- the words */
+	var clean = function (name) {
+		name = name.replace(/\\/g, "/").replace(/\?.*$/, "");
+		return name.length > 60 ? name.slice(0, 57) + "…" : name;
+	};
+	var sayStatus = function () {
+		var text = LOAD.status, said = "", i, name, size;
+		if (LOAD.file) return "Téléchargement : " + clean(LOAD.file.replace(/\\/g, "/").replace(/^.*\/(?=[^\/])/, ""));
+		if (!text) return "Connexion au serveur";
+		for (i = 0; i < WORDS.length && !said; i++) if (WORDS[i][0].test(text)) said = WORDS[i][1];
+		if (!said) return "Chargement en cours";
+		name = /'([\s\S]+)'/.exec(text);
+		size = /\(\s*([\d.,]+)\s*([KMG])i?B\s*\)/i.exec(text);
+		if (name && clean(name[1])) said += " : " + clean(name[1]);
+		if (size) said += " (" + size[1].replace(".", ",") + " " + size[2].toUpperCase().replace("K", "k") + "o)";
+		return said;
+	};
+	var tell = function () {
+		var left = "";
+		write($("what"), sayStatus());
+		if (LOAD.total > 0 && LOAD.needed > 0) left = LOAD.needed > 1 ? "Encore " + LOAD.needed + " fichiers sur " + LOAD.total : "Encore un fichier";
+		else if (LOAD.total === 0 && LOAD.pieces > 1 && !LOAD.known) left = LOAD.pieces + " contenus reçus";
+		write($("rest"), left);
+	};
+
+	/* ---------- the advice */
+	var told = 0;
+	var advise = function () {
+		$("tip").style.opacity = 0;
+		setTimeout(function () {
+			told = (told + 1) % ADVICE.length;
+			write($("tip-name"), ADVICE[told][0]);
+			write($("tip-text"), ADVICE[told][1]);
+			$("tip").style.opacity = 1;
+		}, 380);
+	};
+
+	/* ---------- the view: the picture itself lies still under two canvases, one for the change of hour, one for what moves */
+	var back = $("back"), turn = $("turn"), air = $("air"), wall = $("wall");
+	var canvas = !!(turn.getContext && turn.getContext("2d"));
+	var W = 0, H = 0, side = 20, columns = 0, rows = 0;
+	var g, a, w;
+	var pictures = [], at = 0, change = null, since = clock();
+	var fit = function (img) { var s = Math.max(W / img.width, H / img.height); return {x: (img.width - W / s) / 2, y: (img.height - H / s) * 0.45, s: s}; };
+	var square = function (to, img, f, x, y, dx, dy, size) {
+		var n = side / f.s;
+		to.drawImage(img, Math.min(f.x + x * n, img.width - n), Math.min(f.y + y * n, img.height - n), n, n, dx, dy, size, size);
+	};
+	var hour = function (i) {
+		write($("phase"), HOURS[i][1]);
+		$("icon").className = HOURS[i][2];
+	};
+	var fetch = function (i, then) {
+		if (pictures[i]) { if (pictures[i].done && then) then(); return; }
+		var img = new Image();
+		pictures[i] = img;
+		img.onload = function () { img.done = true; if (then) then(); };
+		img.src = HOURS[i][0];
+	};
+	var begin = function (to) {
+		var x, y, cells = [], still = change || !pictures[to] || !pictures[to].done;
+		if (still) return;
+		hour(to);
+		if (!canvas || calm) { back.style.backgroundImage = "url(" + HOURS[to][0] + ")"; at = to; since = clock(); return; }
+		for (y = 0; y < rows; y++) for (x = 0; x < columns; x++) cells.push([x, y, x / columns * 0.42 + noise(x * 0.13 + to * 9, y * 0.13) * 0.42 + hash(x, y + to) * 0.16]);
+		cells.sort(function (p, q) { return p[2] - q[2]; });
+		g.clearRect(0, 0, W, H);
+		turn.style.display = "block";
+		change = {to: to, cells: cells, lit: 0, laid: 0, t: 0, fit: fit(pictures[to])};
+		live = [];
+	};
+	var turning = function (dt) {
+		var c = change, cell, until;
+		c.t += dt / 3.4;
+		g.fillStyle = HOURS[c.to][3];
+		until = Math.min(1, c.t) * 1.001;
+		while (c.lit < c.cells.length && c.cells[c.lit][2] < until) { cell = c.cells[c.lit++]; if (hash(cell[1], cell[0]) > 0.55) g.fillRect(cell[0] * side + 2, cell[1] * side + 2, side - 4, side - 4); }
+		until = c.t - 0.05;
+		while (c.laid < c.lit && c.cells[c.laid][2] < until) { cell = c.cells[c.laid++]; square(g, pictures[c.to], c.fit, cell[0], cell[1], cell[0] * side, cell[1] * side, side); }
+		if (c.laid < c.cells.length) return;
+		back.style.backgroundImage = "url(" + HOURS[c.to][0] + ")";
+		at = c.to; since = clock(); change = null;
+		setTimeout(function () { if (!change) { g.clearRect(0, 0, W, H); turn.style.display = "none"; } }, 300);
+		fetch(Math.min(HOURS.length - 1, at + 1));
+	};
+
+	/* What moves: squares of the picture lifted by a wave or by the pointer, and sparks that rise. */
+	var live = [], taken = {}, sparks = [], waves = [], dirty = [], next = 2.5;
+	var lift = function (x, y, dx, dy) {
+		var key = x + "," + y;
+		if (x < 0 || y < 0 || x >= columns || y >= rows || taken[key] || live.length > 110) return;
+		taken[key] = 1;
+		live.push({key: key, x: x, y: y, dx: dx, dy: dy, t: 0});
+	};
+	var moving = function (dt, now) {
+		var i, p, s, k, f, img = pictures[at], angle, r, n, night = at > 1;
+		for (i = 0; i < dirty.length; i++) a.clearRect(dirty[i][0], dirty[i][1], dirty[i][2], dirty[i][2]);
+		dirty = [];
+		if (!change && img && img.done) {
+			next -= dt;
+			if (next < 0) { next = 3.2 + Math.random() * 2.4; waves.push({x: columns * (0.1 + Math.random() * 0.8), y: rows * (0.12 + Math.random() * 0.45), t: 0}); }
+			for (i = waves.length - 1; i >= 0; i--) {
+				s = waves[i]; s.t += dt; r = s.t * 13;
+				if (s.t > 0.9) { waves.splice(i, 1); continue; }
+				for (n = 0; n < 7; n++) { angle = Math.random() * 6.283; lift(Math.round(s.x + Math.cos(angle) * r), Math.round(s.y + Math.sin(angle) * r), Math.cos(angle) * 16, Math.sin(angle) * 16 - 7); }
+			}
+			f = fit(img);
+			for (i = live.length - 1; i >= 0; i--) {
+				p = live[i]; p.t += dt / 0.8;
+				if (p.t >= 1) { delete taken[p.key]; live.splice(i, 1); continue; }
+				a.fillStyle = "rgba(11,12,11,.72)";
+				a.fillRect(p.x * side, p.y * side, side, side);
+				dirty.push([p.x * side - 1, p.y * side - 1, side + 2]);
+			}
+			for (i = 0; i < live.length; i++) {
+				p = live[i]; k = Math.sin(p.t * 3.1416); s = side * (1 - 0.3 * k);
+				square(a, img, f, p.x, p.y, p.x * side + p.dx * k + (side - s) / 2, p.y * side + p.dy * k + (side - s) / 2, s);
+				dirty.push([p.x * side + p.dx * k - 1, p.y * side + p.dy * k - 1, side + 3]);
+			}
+		}
+		while (sparks.length < (calm ? 0 : 26)) sparks.push({x: Math.random() * W, y: H * (0.25 + Math.random() * 0.75), v: 12 + Math.random() * 30, s: 2 + Math.floor(Math.random() * 3), o: Math.random() * 9});
+		for (i = 0; i < sparks.length; i++) {
+			p = sparks[i]; p.y -= p.v * dt; p.x += Math.sin(now / 900 + p.o) * 14 * dt;
+			if (p.y < H * 0.12) { p.y = H * (0.7 + Math.random() * 0.3); p.x = Math.random() * W; }
+			k = 0.35 + 0.35 * Math.sin(now / 420 + p.o * 7);
+			a.fillStyle = night ? (i % 3 ? "rgba(236,96,54," : "rgba(255,176,74,") + (k + 0.2).toFixed(2) + ")" : "rgba(239,230,211," + (k * 0.8).toFixed(2) + ")";
+			a.fillRect(p.x, p.y, p.s, p.s);
+			dirty.push([p.x - 1, p.y - 1, p.s + 2]);
+		}
+	};
+	var was = null;
+	var pointed = function (e) {
+		var x = e.clientX, y = e.clientY, i, dx, dy;
+		if (was && !change && !calm) {
+			dx = x - was[0]; dy = y - was[1];
+			if (Math.abs(dx) + Math.abs(dy) > 5) for (i = 0; i < 4; i++) lift(Math.floor(x / side + (Math.random() - 0.5) * 7), Math.floor(y / side + (Math.random() - 0.5) * 7), Math.max(-22, Math.min(22, dx)), Math.max(-22, Math.min(22, dy)) - 4);
+		}
+		was = [x, y];
+	};
+
+	/* ---------- the bar: a wall seen from the field, built from left to right; whoever builds it walks at the end of it */
+	var GUARD = ["..##...", ".####..", ".####..", "..##...", ".#####.", "#######", "#.#####", "#.####.", "..####.", "..#.##."];
+	var LEGS = [[".##.##.", ".##..#.", ".#...##", "##...##"], ["..###..", "..##...", "..##...", "..###.."]];
+	var TOP = 18, TALL = 11, bit = 5, wide = 0, heat = [], hot = 0, built = 0, shown = 0, walker = 0, way = 1, steps = 0;
+	var tower = function (i) { return i < 13 || i >= wide - 13; };
+	var brick = function (i, j) {
+		var edge = tower(i), y = j - TOP, px, worn, light, c;
+		if (y < 0) return edge && y > -4 && !(y === -3 && i % 4 > 1) ? "rgb(150,143,130)" : "";
+		px = (edge ? i : i - 13) % 15;
+		worn = noise(i * 0.12, j * 0.3) * 0.6 + hash(i, j) * 0.4;
+		light = y === 0 ? 0.95 : px === 0 || y === 6 ? 0.2 : 0.36 + worn * 0.34 + hash(Math.floor(i / 15), Math.floor(y / 6)) * 0.14;
+		c = [239 * light, 230 * light, 211 * light];
+		return "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")";
+	};
+	var column = function (i) {
+		var j, c, warm = heat[i] || 0;
+		w.clearRect(i * bit, (TOP - 4) * bit, bit, (TALL + 4) * bit);
+		for (j = TOP - 4; j < TOP + TALL; j++) {
+			if (i < built) {
+				c = brick(i, j);
+				if (!c) continue;
+				w.fillStyle = c; w.fillRect(i * bit, j * bit, bit - 1, bit - 1);
+				if (warm > 0) { w.fillStyle = "rgba(255,176,74," + Math.min(1, warm).toFixed(2) + ")"; w.fillRect(i * bit, j * bit, bit - 1, bit - 1); }
+			} else if (j >= TOP && noise(i * 0.09 + 3, 1) * TALL * 1.15 > TOP + TALL - j - hash(i, j) * 1.5) {
+				w.fillStyle = "rgba(239,230,211,.30)"; w.fillRect(i * bit, j * bit, bit - 1, bit - 1);
+			}
+		}
+	};
+	var guard = function (x, foot, colour, left, step) {
+		var lines = GUARD.concat(LEGS[step]), i, j;
+		w.fillStyle = colour;
+		for (j = 0; j < lines.length; j++) for (i = 0; i < 7; i++) if (lines[j].charAt(left ? 6 - i : i) === "#") w.fillRect((x + i) * bit, (foot - lines.length + j) * bit, bit - 1, bit - 1);
+	};
+	var ground = function (x) { return x + 3 < built ? TOP - (tower(x + 3) ? 3 : 0) : TOP + TALL - 2; };
+	var building = function (dt) {
+		var i, to, goal, spots = [0.2, 0.41, 0.62, 0.83];
+		shown += (LOAD.share - shown) * Math.min(1, dt * 1.6);
+		if (LOAD.share - shown < 0.002) shown = LOAD.share;
+		to = Math.round(shown * wide);
+		for (i = built; i < to; i++) heat[i] = 1.4;
+		i = built; built = Math.max(built, to);
+		for (; i < built; i++) column(i);
+		for (i = hot; i < built; i++) if (heat[i] > 0) { heat[i] -= dt * 1.5; column(i); } else if (i === hot) hot++;
+		/* Nothing known yet: the wall is walked along. */
+		if (built < 12) { walker += way * dt * 9; if (walker > wide - 8) way = -1; if (walker < 1) way = 1; }
+		else { goal = Math.max(1, Math.min(wide - 9, built - 9)); if (Math.abs(goal - walker) > 0.4) { way = goal > walker ? 1 : -1; walker += way * Math.min(Math.abs(goal - walker), dt * 22); } else way = 1; }
+		steps += dt * 5;
+		w.clearRect(0, 0, wide * bit, (TOP - 4) * bit);
+		goal = Math.floor(walker);
+		for (i = Math.max(0, goal - 3); i < Math.min(wide, goal + 12); i++) column(i);
+		for (i = 0; i < 4; i++) {
+			to = Math.floor(spots[i] * wide);
+			if (to + 7 < built && Math.abs(to - goal) > 9) guard(to, TOP, "#efe6d3", i % 2, 0);
+		}
+		guard(goal, ground(goal), "#ffb04a", way < 0, built >= 12 && Math.abs(Math.max(1, Math.min(wide - 9, built - 9)) - walker) < 0.5 ? 0 : Math.floor(steps) % 2);
+	};
+
+	/* ---------- the whole */
+	var lay = function () {
+		var i, k;
+		W = document.documentElement.clientWidth || 1280; H = document.documentElement.clientHeight || 720;
+		if (!canvas) return;
+		side = Math.max(12, Math.round(W / 104));
+		columns = Math.ceil(W / side); rows = Math.ceil(H / side);
+		turn.width = air.width = W; turn.height = air.height = H;
+		g = turn.getContext("2d"); a = air.getContext("2d"); w = wall.getContext("2d");
+		live = []; taken = {}; dirty = []; sparks = [];
+		if (change) { change = null; turn.style.display = "none"; }
+		document.body.className = "drawn";
+		k = wall.parentNode.clientWidth || W * 0.92;
+		bit = Math.max(3, Math.round(k / 370));
+		wide = Math.floor(k / bit);
+		wall.width = wide * bit; wall.height = (TOP + TALL) * bit;
+		wall.style.width = wall.width + "px"; wall.style.height = wall.height + "px";
+		built = hot = Math.round(shown * wide); heat = [];
+		for (i = 0; i < wide; i++) column(i);
+	};
+	var wanted = function () {
+		var i, best = 0, share = shown;
+		if (!LOAD.known) share = (clock() - opened) / 110000;
+		for (i = 0; i < HOURS.length; i++) if (share >= HOURS[i][4]) best = i;
+		return best;
+	};
+	var opened = clock(), last = opened, idle = 0;
+	var frame = function () {
+		var now = clock(), dt = Math.min(0.12, (now - last) / 1000), to;
+		last = now;
+		if (canvas) {
+			building(dt);
+			if (change) turning(dt);
+			moving(dt, now);
+		} else {
+			shown = LOAD.share;
+			$("line").style.width = Math.round(shown * 100) + "%";
+		}
+		write($("share"), LOAD.known ? Math.round(shown * 100) + " %" : "");
+		to = wanted();
+		if (to !== at && !change && now - since > 3500) fetch(to, function () { if (!change && to !== at) begin(to); });
+		setTimeout(frame, 40);
+	};
+	LOAD.tell = tell;
+	fetch(0, function () { fetch(1); });
+	lay(); hour(0); tell(); frame();
+	window.onresize = function () { clearTimeout(idle); idle = setTimeout(lay, 200); };
+	document.onmousemove = function (e) { if (canvas) pointed(e || window.event); };
+	setInterval(advise, 7500);
+})();
+</script>
+</body>
+</html>

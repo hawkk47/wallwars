@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wallwars, jeu coopératif pour Garry's Mod</title>
+<meta name="description" content="Mode de jeu coopératif pour Garry's Mod. Le jour, tu construis ton mur avec ton équipe. La nuit, tu le défends contre des hordes de créatures.">
+<meta name="theme-color" content="#0B0C0B">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Wallwars">
+<meta property="og:description" content="Le jour, tu construis ton mur avec ton équipe. La nuit, tu le défends contre des hordes de créatures.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hawkk47.github.io/wallwars/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://hawkk47.github.io/wallwars/img/geant.webp">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icone.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#mur">Aller au contenu</a>
+<div class="sky" aria-hidden="true"></div>
+<canvas id="pixels" aria-hidden="true"></canvas>
+
+<header class="bar">
+	<a class="mark" href="#accueil" aria-label="Wallwars, retour en haut">WALLWARS</a>
+	<div class="hud" aria-hidden="true">
+		<span class="hud-phase"><i class="icon icon-sun" aria-hidden="true"></i><i class="icon icon-horizon" aria-hidden="true"></i><i class="icon icon-moon" aria-hidden="true"></i><b id="phase">JOUR 1</b><b id="clock">12:00</b></span>
+		<span class="hud-wall" id="wall"><i></i><i></i><i></i><i></i><i></i></span>
+	</div>
+	<div class="bar-end">
+		<button class="calm" id="calm" type="button">Pause</button>
+		<a class="talk" href="https://discord.gg/aRTNAjdBpq" rel="noopener" aria-label="Discord"><svg class="mark-discord" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
+		<a class="go" href="#rejoindre">Rejoindre</a>
+	</div>
+</header>
+
+<nav class="rail" aria-label="Moments de la journée">
+	<a href="#mur" data-from="mur"><i class="icon icon-sun" aria-hidden="true"></i><span>Jour</span></a>
+	<a href="#sirene" data-from="sirene"><i class="icon icon-horizon" aria-hidden="true"></i><span>Crépuscule</span></a>
+	<a href="#nuit" data-from="nuit"><i class="icon icon-moon" aria-hidden="true"></i><span>Nuit</span></a>
+	<a href="#aube" data-from="aube"><i class="icon icon-sun" aria-hidden="true"></i><span>Aube</span></a>
+</nav>
+
+<main>
+	<section class="hero" id="accueil" data-minute="0" data-rise=".07">
+		<div class="stage" data-scene="walls"></div>
+		<div class="hero-text">
+			<h1><span class="worn">WALLWARS</span></h1>
+			<div class="hero-foot">
+				<p class="lead">Le jour, construis ton mur avec ton équipe. La nuit, défends-le contre des hordes de créatures.</p>
+				<div class="actions">
+					<a class="button" href="steam://connect/83.150.217.3:5520">Se connecter au serveur</a>
+					<a class="button second" href="https://discord.gg/aRTNAjdBpq" rel="noopener"><svg class="mark-discord" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Discord</a>
+					<a class="quiet" href="#mur">Découvrir le jeu</a>
+				</div>
+				<p class="what">Mode de jeu coopératif pour Garry's Mod<br>Équipes de 1 à 4 joueurs</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="gorge" data-minute=".4" data-rise=".05">
+		<div class="stage nothing" data-scene="dust"></div>
+		<figure class="shot wide" data-cell="14"><img src="img/gorge.webp" width="1920" height="1080" alt="La vallée au crépuscule, vue du mur : des rochers et des sapins sous un ciel rouge, et la faille qui coupe la gorge." loading="lazy" decoding="async"></figure>
+		<div class="split">
+			<h2 class="worn">Deux équipes, le même ennemi</h2>
+			<div class="text">
+				<p>Deux murs se font face dans une vallée, avec une équipe sur chacun. Entre les deux s'ouvre une faille d'où sortent les créatures. L'autre équipe n'est pas ton adversaire : chacun défend son mur contre la même menace.</p>
+				<p>Une journée de jeu dure 15 minutes : 7 minutes de jour pour construire, 1 minute 30 de crépuscule pour te préparer, 5 minutes de nuit pour te défendre et 1 minute 30 d'aube pour souffler. En descendant cette page, tu suis une journée complète.</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="wall" id="mur" data-minute="1.2" data-rise=".02">
+		<p class="stroke day"><span>Jour 1</span></p>
+		<div class="split">
+			<h2 class="worn">Construis ton mur</h2>
+			<div class="text">
+				<p>Au début, ton mur est en ruine. Récolte des ressources pour réparer ses cinq sections, puis améliore-le : d'abord en bois, puis en pierre, en béton et en métal.</p>
+				<p class="only-mouse">Essaie ici : passe la souris sur le mur pour le casser, il se répare ensuite tout seul. Les boutons en dessous changent son matériau.</p>
+				<p class="only-touch">Essaie ici : passe le doigt sur le mur pour le casser, il se répare ensuite tout seul. Les boutons en dessous changent son matériau.</p>
+			</div>
+		</div>
+		<div class="stage" data-scene="wall"></div>
+		<div class="pick looks" role="group" aria-label="Matériau du mur">
+			<button type="button" data-look="0">Ruine</button>
+			<button type="button" data-look="1"><i class="icon icon-plank" aria-hidden="true"></i>Bois</button>
+			<button type="button" data-look="2"><i class="icon icon-stone" aria-hidden="true"></i>Pierre</button>
+			<button type="button" data-look="3" aria-pressed="true"><i class="icon icon-cement" aria-hidden="true"></i>Béton</button>
+			<button type="button" data-look="4"><i class="icon icon-plate" aria-hidden="true"></i>Métal</button>
+		</div>
+		<dl class="facts">
+			<div><dt>De vrais trous</dt><dd>Chaque coup creuse le mur là où il tombe. Quand un trou devient assez grand, les créatures passent au travers.</dd></div>
+			<div><dt>Un outil par matériau</dt><dd>Tu répares le bois au marteau, la pierre et le béton à la truelle, le métal au poste à souder. C'est possible à tout moment, même en pleine attaque.</dd></div>
+			<div><dt>Un générateur à protéger</dt><dd>Il alimente les lampes et les tourelles. Si les créatures le détruisent, ton équipe perd une partie de ses ressources et recule de deux nuits.</dd></div>
+		</dl>
+	</section>
+
+	<section class="classes" id="classes" data-minute="6" data-rise=".03">
+		<h2 class="worn">Choisis ta classe</h2>
+		<div class="duo">
+			<ul class="pick big" id="class-list" role="group" aria-label="Classe">
+				<li><button type="button" data-class="assault" aria-pressed="true">Assaut</button></li>
+				<li><button type="button" data-class="survivor">Survivaliste</button></li>
+				<li><button type="button" data-class="scientist">Scientifique</button></li>
+				<li><button type="button" data-class="engineer">Ingénieur</button></li>
+			</ul>
+			<div class="stage" data-scene="class"></div>
+			<div class="about" aria-live="polite">
+				<div data-about="assault"><p>Le combattant de l'équipe. Il fait plus de dégâts, tire avec plus de précision et porte plus de munitions.</p><p class="spec">Au niveau 10 : <b>Artilleur</b> ou <b>Commando</b></p></div>
+				<div data-about="survivor" hidden><p>L'explorateur de l'équipe. Il résiste mieux aux coups, court plus vite et récolte plus de ressources.</p><p class="spec">Au niveau 10 : <b>Trappeur</b> ou <b>Éclaireur</b></p></div>
+				<div data-about="scientist" hidden><p>Le soigneur de l'équipe. Il débloque aussi les technologies pour moins cher, mais il résiste moins bien aux coups.</p><p class="spec">Au niveau 10 : <b>Toxicologue</b> ou <b>Médecin</b></p></div>
+				<div data-about="engineer" hidden><p>Le bâtisseur de l'équipe. Il répare plus vite et installe des tourelles plus puissantes et moins chères. Ses armes font moins de dégâts.</p><p class="spec">Au niveau 10 : <b>Automaticien</b> ou <b>Roboticien</b></p></div>
+			</div>
+		</div>
+	</section>
+
+	<section class="camp" id="camp" data-minute="9" data-rise=".05">
+		<div class="stage nothing" data-scene="dust"></div>
+		<div class="split">
+			<h2 class="worn">Une zone safe pour souffler</h2>
+			<div class="text">
+				<p>Aucune créature ne vient ici. Le camion garé derrière ton mur t'y emmène en dix secondes. Tu peux y acheter des armes, te soigner, vendre tes ressources et accepter des contrats payés. Pense à rentrer avant la nuit.</p>
+				<p>Tu peux aussi y pêcher, cuisiner, jouer aux dés avec les habitants ou t'entraîner au stand de tir, où des défis font gagner quatre armes qu'on ne trouve nulle part ailleurs.</p>
+			</div>
+		</div>
+		<div class="pair">
+			<figure class="shot" data-cell="10"><img src="img/camp.webp" width="1920" height="1080" alt="Le camp au crépuscule : un grand feu, du linge qui sèche, des rondins pour s'asseoir, l'infirmerie et un soldat près de la radio." loading="lazy" decoding="async"></figure>
+			<figure class="shot low" data-cell="10"><img src="img/comptoir.webp" width="1075" height="864" alt="Dans le comptoir : une cheminée en pierre allumée, des étagères pleines et quelqu'un derrière le bar." loading="lazy" decoding="async"></figure>
+		</div>
+	</section>
+
+	<section class="arms" id="sirene" data-minute="12" data-rise=".04" data-low=".04">
+		<p class="stroke dusk"><span>Crépuscule</span></p>
+		<div class="split">
+			<h2 class="worn">Prépare tes défenses</h2>
+			<div class="text">
+				<p>Une sirène annonce la nuit une minute et demie avant l'attaque. C'est le moment de recharger tes tourelles et de finir les réparations. Les tourelles tirent toutes seules, mais elles peuvent surchauffer et elles ont besoin du générateur.</p>
+				<p>Plus tard dans l'histoire, tu choisis un camp : Voron ou l'armée. Chaque camp te donne ses propres tourelles, plus puissantes, avec une attaque spéciale.</p>
+			</div>
+		</div>
+		<div class="stage sides camps" data-scene="turrets">
+			<div>
+				<figure class="body" data-of="voron" data-cell="9">
+					<img src="img/voron_griffe.webp" width="1098" height="1240" data-name="voron_griffe" alt="La tourelle Griffe de Voron, noire, avec son barillet de grenades et son canon à trois tubes." loading="lazy" decoding="async">
+					<img src="img/voron_nid.webp" width="1098" height="1240" data-name="voron_nid" alt="La tourelle Nid de Voron, une couronne de lanceurs ouverte au-dessus du canon." loading="lazy" decoding="async" hidden>
+					<img src="img/voron_aiguille.webp" width="1098" height="1240" data-name="voron_aiguille" alt="La tourelle Aiguille de Voron, avec sa grande lentille de laser." loading="lazy" decoding="async" hidden>
+				</figure>
+				<h3>Voron</h3>
+				<div class="heads" id="voron-list" role="group" aria-label="Tourelles de Voron">
+					<p><button type="button" data-voron="voron_griffe" aria-pressed="true">Griffe</button> Elle tire des salves de grenades sur les groupes.</p>
+					<p><button type="button" data-voron="voron_nid">Nid</button> Il lance un leurre qui attire les créatures loin du mur.</p>
+					<p><button type="button" data-voron="voron_aiguille">Aiguille</button> Elle brûle les plus résistantes au laser.</p>
+				</div>
+			</div>
+			<div>
+				<figure class="body" data-of="army" data-cell="9">
+					<img src="img/army_masse.webp" width="1098" height="1240" data-name="army_masse" alt="La tourelle Masse de l'armée, verte, avec son barillet de six grenades au-dessus de deux canons." loading="lazy" decoding="async">
+					<img src="img/army_battery.webp" width="1098" height="1240" data-name="army_battery" alt="La tourelle Batterie de l'armée, avec ses deux paniers de fusées." loading="lazy" decoding="async" hidden>
+					<img src="img/army_beacon.webp" width="1098" height="1240" data-name="army_beacon" alt="La tourelle Phare de l'armée, avec sa grosse boule blanche qui tire au laser." loading="lazy" decoding="async" hidden>
+				</figure>
+				<h3>L'armée</h3>
+				<div class="heads" id="army-list" role="group" aria-label="Tourelles de l'armée">
+					<p><button type="button" data-army="army_masse" aria-pressed="true">Masse</button> Elle tire des salves de grenades sur les groupes.</p>
+					<p><button type="button" data-army="army_battery">Batterie</button> Elle lance des fusées éclairantes qui attirent les créatures loin du mur.</p>
+					<p><button type="button" data-army="army_beacon">Phare</button> Il brûle les plus résistantes au laser.</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="night" id="nuit" data-minute="15" data-rise=".24">
+		<div class="stage nothing" data-scene="dust"></div>
+		<p class="stroke dark"><span>Nuit 1</span></p>
+		<h2 class="worn">Plus de créatures chaque nuit</h2>
+		<ol class="count" data-minute="15.9" data-rise=".62" aria-label="Créatures par nuit pour un joueur seul">
+			<li><b>30</b><span>nuit 1</span></li>
+			<li><b>45</b><span>nuit 2</span></li>
+			<li><b>68</b><span>nuit 3</span></li>
+			<li><b>101</b><span>nuit 4</span></li>
+		</ol>
+		<p class="lone">C'est le nombre de créatures pour un joueur seul. En équipe, il y en a encore plus.</p>
+	</section>
+
+	<section class="beasts" id="creatures" data-minute="17" data-rise=".2" data-low=".04">
+		<div class="duo flip">
+			<div class="stage" data-scene="beast">
+				<figure class="body" data-of="beast" data-cell="10">
+					<img src="img/shield.webp" width="734" height="1240" data-name="shield" alt="Le Porte-tôle : une créature casquée, cachée derrière une porte en acier qu'elle tient de ses longs doigts." loading="lazy" decoding="async">
+					<img src="img/mole.webp" width="1064" height="1240" data-name="mole" alt="La Taupe : une bête voûtée dont les mains sont des bouquets de pelles." loading="lazy" decoding="async" hidden>
+					<img src="img/spider.webp" width="1240" height="1036" data-name="spider" alt="L'Araignée : de longues pattes repliées, la tête sous un masque de soudeur aux verres rougeoyants." loading="lazy" decoding="async" hidden>
+					<img src="img/bomber.webp" width="1025" height="1240" data-name="bomber" alt="Le Bombardier : une créature pendue sous un énorme ballon de peau, des poches pleines dans les mains." loading="lazy" decoding="async" hidden>
+					<img src="img/snatcher.webp" width="897" height="1240" data-name="snatcher" alt="Le Ravisseur : des côtes ouvertes comme des griffes et des ailes en tôle d'avion." loading="lazy" decoding="async" hidden>
+					<img src="img/worm.webp" width="1077" height="1240" data-name="worm" alt="Le Ver : une gueule pleine de dents, ouverte au-dessus d'un corps couvert de gravats." loading="lazy" decoding="async" hidden>
+					<img src="img/colossus.webp" width="1061" height="1240" data-name="colossus" alt="Le Colosse : un géant ventru, un bloc de mur dans le poing, le ventre ouvert et rougeoyant." loading="lazy" decoding="async" hidden>
+				</figure>
+			</div>
+			<div>
+				<h2 class="worn">Apprends à les battre</h2>
+				<div class="pick roster" id="beast-list" role="group" aria-label="Créature">
+					<button type="button" data-beast="shield" aria-pressed="true">Porte-tôle</button>
+					<button type="button" data-beast="mole">Taupe</button>
+					<button type="button" data-beast="spider">Araignée</button>
+					<button type="button" data-beast="bomber">Bombardier</button>
+					<button type="button" data-beast="snatcher">Ravisseur</button>
+					<button type="button" data-beast="worm">Ver</button>
+					<button type="button" data-beast="colossus">Colosse</button>
+				</div>
+				<div class="about" aria-live="polite">
+					<div data-about="shield"><p class="when">Dès la nuit 4</p><p>Il avance derrière une porte en acier qui arrête les balles, et les autres créatures s'abritent derrière lui. Vise ses jambes ou tire sur le côté.</p></div>
+					<div data-about="mole" hidden><p class="when">Dès la nuit 7</p><p>Elle creuse sous ton mur et ressort dans ta cour. Elle repère les joueurs qui courent. Sous terre, seules les explosions la touchent.</p></div>
+					<div data-about="spider" hidden><p class="when">Dès la nuit 9</p><p>Elle s'accroche au-dessus de toi, puis se laisse tomber. Éclaire-la avec ta lampe : elle lâche prise et subit plus de dégâts.</p></div>
+					<div data-about="bomber" hidden><p class="when">Dès la nuit 10</p><p>Il survole le mur et lâche des poches qui bloquent tes tourelles et tes lampes. Abats-le avant qu'il arrive au-dessus de toi.</p></div>
+					<div data-about="snatcher" hidden><p class="when">Dès la nuit 11</p><p>Il plonge sur un joueur et l'emporte vers la faille. S'il t'attrape, tire-lui dessus pour qu'il te lâche.</p></div>
+					<div data-about="worm" hidden><p class="when">Dès la nuit 13</p><p>Il sort de terre et ronge le bas de ton mur. Sa peau arrête les balles : tire dans sa gueule quand elle est ouverte.</p></div>
+					<div data-about="colossus" hidden><p class="when">Toutes les 5 nuits</p><p>C'est le boss qui revient toutes les cinq nuits. Quand il enrage, son ventre s'ouvre : place-toi en face et tire dedans.</p></div>
+				</div>
+			</div>
+		</div>
+		<figure class="shot wide attack" data-cell="14"><img src="img/attaque.webp" width="1920" height="1080" alt="Une attaque de nuit au pied du mur : une file de créatures dans la lueur rouge, prise sous les balles traçantes des tourelles." loading="lazy" decoding="async"></figure>
+	</section>
+
+	<section class="giant" id="geant" data-minute="20.5" data-rise=".1">
+		<div class="stage nothing" data-scene="dust"></div>
+		<figure class="shot full" data-cell="16"><img src="img/geant.webp" width="1920" height="1080" alt="Le Géant sous la lune, un rocher dans la main, une grue plantée dans le dos ; ses yeux, sa gueule et ses épaules rougeoient." loading="lazy" decoding="async"></figure>
+		<div class="split">
+			<h2 class="worn">Le Géant</h2>
+			<div class="text">
+				<p>C'est le plus grand boss du jeu. Il apparaît toutes les dix nuits, dans la faille. Ses points faibles rougeoient : vise sa paume, sa gueule et les poches de ses épaules.</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="story" id="aube" data-minute="23" data-rise=".04">
+		<p class="stroke day"><span>Aube</span></p>
+		<div class="split">
+			<h2 class="worn">Une histoire et un choix</h2>
+			<div class="text">
+				<p>L'armée t'a confié ce mur et promet de te remplacer dans dix jours. Voron, une société militaire privée, te contacte sur un vieil ordinateur et te vend des armes que l'armée dit ne pas avoir. Leurs versions se contredisent : à toi de découvrir qui ment.</p>
+				<p>D'autres soldats ont défendu ce mur avant toi. Ils ont laissé dix-huit indices, que tu trouves au fil des jours.</p>
+			</div>
+		</div>
+		<div class="stage" data-scene="choice"></div>
+		<div class="sides">
+			<div><h3>Voron</h3><p>Une société privée très bien armée. Elle paie, elle vend, et elle ne répond pas à toutes tes questions.</p></div>
+			<div><h3>L'armée</h3><p>Elle t'a confié le mur et te demande de tenir. Elle ne te dit pas tout non plus.</p></div>
+		</div>
+		<p class="lone">À la fin, tu devras choisir ton camp. Ce choix change tes armes et tes tourelles.</p>
+	</section>
+
+	<section class="join" id="rejoindre" data-minute="24.6" data-rise=".1">
+		<div class="stage" data-scene="again"></div>
+		<div class="join-text">
+			<h2 class="worn">Comment jouer</h2>
+			<ol class="steps">
+				<li><div>
+					<p>Installe Garry's Mod, puis abonne-toi à la collection Steam de Wallwars. Steam télécharge tout ce qu'il faut.</p>
+					<a class="button second" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3865120801" rel="noopener">Ouvrir la collection Steam</a>
+				</div></li>
+				<li><div>
+					<p>Clique sur « Se connecter au serveur » : Steam lance Garry's Mod et t'y amène directement. Choisis ensuite ton mur et ta classe.</p>
+					<a class="button" href="steam://connect/83.150.217.3:5520">Se connecter au serveur</a>
+					<p class="console"><code>connect 83.150.217.3:5520</code><button type="button" class="copy">Copier</button></p>
+				</div></li>
+				<li><div>
+					<p>Rejoins le Discord pour trouver des coéquipiers, poser tes questions et suivre les nouveautés. Ta progression est sauvegardée d'une partie à l'autre.</p>
+					<a class="button second" href="https://discord.gg/aRTNAjdBpq" rel="noopener"><svg class="mark-discord" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Discord</a>
+				</div></li>
+			</ol>
+		</div>
+	</section>
+</main>
+
+<footer>
+	<p><a class="talk-line" href="https://discord.gg/aRTNAjdBpq" rel="noopener"><svg class="mark-discord" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Discord</a></p>
+	<p>Wallwars est un mode de jeu amateur, sans lien avec Facepunch ni Valve. Garry's Mod appartient à Facepunch Studios.</p>
+	<p>Les armes à feu et les corps des personnages viennent du Workshop, par les auteurs cités dans la collection. Une partie des sons vient de banques libres. Textes en Inter et JetBrains Mono, sous licence SIL OFL.</p>
+	<p>Les paysages et les scènes de combat sont des images du jeu. Les créatures et les tourelles sont des rendus de leurs modèles.</p>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
