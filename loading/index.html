@@ -80,8 +80,9 @@ body { color: #efe6d3; font: bold 20px/1.45 Inter, Verdana, sans-serif; cursor: 
 #wall { display: none; width: 100%; }
 .drawn #rail { display: none; }
 .drawn #wall { display: block; }
-#foot { overflow: hidden; margin-top: 16px; font-size: 17px; line-height: 26px; color: #c4bba8; }
-#talk { float: right; color: #efe6d3; }
+/* The game lays its own window with its button Annuler over the last 85 pixels of the corner on the right, 410 wide: nothing of ours goes there. */
+#foot { min-height: 52px; margin: 16px 390px 0 0; font-size: 17px; line-height: 26px; color: #c4bba8; }
+#talk { color: #efe6d3; }
 #talk span { display: inline-block; width: 26px; height: 26px; margin-right: 10px; vertical-align: -8px; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAA0BAMAAAA3VgbYAAAAMFBMVEXv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tPv5tOLM8r5AAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAAAY9JREFUeNrVlDFLI1EUhb95k0TUZpq1ESSCCFbGasFiEREtLIzgD0hatzCw/WJvodjtsoXVFrssuLCIhahgKWh+gWMqQcWwRkRIJsfivTHGGUsLT3Pfu99c3pk7dx68F31Y+2sXg7uLXcD7HOrBLtcV7QQ2CZD9VgbN+lP/W9XfAVzOVV2NH+qFooJD/Upo26GVJLp3HupJ1LZOepWiDQDG09AtGKiktaAHwChVeYzlSVWAofSqGoaJ9KoBDMV0lMXzboJ0Nmx8R47PbWz/cahInz31iEwoSe0ik3GHrcFWAJ8kqQHeqbO4EPeFnCStPnWuYexHOwNaAFtuA75Dh0C7CtF5/Ay+yb82Y76xcQowBfDzQMZB6/QuaUMORUnzMdIR2Xr3Kz8hHbthjPbijKdXfwPD26Bfz3M/XPwqSSoNnMTGrss5SdIF/oEkRWWzvC9JVz/zo6EkNQuQC91IeiMzS9OBG9moBDAmSc3OUQeStGnX85JqHTQk6V+8+XiqUgfl1PrybB67zH8vvpMb7REbD583zxgTRgAAAABJRU5ErkJggg==) 0 50% no-repeat; -webkit-background-size: 26px 26px; background-size: 26px 26px; }
 @media (max-width: 1500px), (max-height: 860px) {
 	body { font-size: 17px; }
